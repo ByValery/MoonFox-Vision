@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MoonFox Vision</title>
+  <link rel="icon" type="image/png" href="/moonfox-vision.png">
+  <link rel="stylesheet" href="/styles.css?v=0.3.1-icons">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><img src="/moonfox-vision.png" alt="MoonFox Vision"></div>
+      <div class="brand-copy">
+        <strong><span>Moon</span><span class="brand-fox">Fox</span> <span class="brand-vision">Vision</span></strong>
+        <small>Наблюдает, пока ты спишь.</small>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-item active" data-page="live"><span>▦</span> Прямой эфир</button>
+      <button class="nav-item" data-page="cameras"><span>◉</span> Камеры</button>
+      <button class="nav-item" data-page="archive"><span>▣</span> Архив</button>
+      <button class="nav-item" data-page="settings"><span>⚙</span> Настройки</button>
+    </nav>
+    <div class="server-state"><i></i><div><strong>Сервер работает</strong><small>Версия 0.3.1</small></div></div>
+  </aside>
+
+  <main>
+    <header>
+      <div><h1 id="page-title">Прямой эфир</h1><p id="page-subtitle">Просмотр камер в реальном времени</p></div>
+      <div class="header-actions">
+        <div class="layout-switcher" id="layout-switcher">
+          <button data-layout="1" title="1 камера">1</button>
+          <button data-layout="2" title="2 камеры">2</button>
+          <button class="active" data-layout="4" title="4 камеры">4</button>
+          <button data-layout="6" title="6 камер">6</button>
+          <button data-layout="9" title="9 камер">9</button>
+          <button data-layout="12" title="12 камер">12</button>
+          <button data-layout="16" title="16 камер">16</button>
+        </div>
+        <div class="layout-style-switcher" id="layout-style-switcher">
+          <button class="active" data-layout-style="uniform" title="Ровная сетка" aria-label="Ровная сетка"><span class="layout-icon icon-uniform"><i></i><i></i><i></i><i></i></span></button>
+          <button data-layout-style="focus" title="Главная камера" aria-label="Главная камера"><span class="layout-icon icon-focus"><i></i><i></i><i></i></span></button>
+          <button data-layout-style="duo" title="Две крупные камеры" aria-label="Две крупные камеры"><span class="layout-icon icon-duo"><i></i><i></i><i></i><i></i></span></button>
+          <button data-layout-style="wide" title="Панорамная сетка" aria-label="Панорамная сетка"><span class="layout-icon icon-wide"><i></i><i></i><i></i><i></i></span></button>
+        </div>
+        <button class="secondary monitor-button" data-monitor-enter>⛶ Монитор</button>
+        <div class="recording-actions" id="recording-actions">
+          <button class="secondary" data-record-all="true">● Записать все</button>
+          <button class="secondary" data-record-all="false">■ Остановить все</button>
+        </div>
+        <div class="camera-actions hidden" id="camera-actions">
+          <button class="secondary" data-open-scanner>Сканировать сеть</button>
+          <button class="primary" data-open-camera>+ Добавить камеру</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="page active" id="page-live">
+      <div id="camera-grid" class="camera-grid layout-4"></div>
+      <div id="empty-live" class="empty-state hidden">
+        <div class="empty-icon">◉</div><h2>Камер пока нет</h2>
+        <p>Откройте вкладку «Камеры», чтобы добавить или найти устройство в сети.</p>
+      </div>
+    </section>
+
+    <section class="page" id="page-cameras">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Подключенные камеры</h2><p>Перетаскивайте камеры для изменения порядка</p></div></div>
+        <div id="camera-list" class="camera-list"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-archive">
+      <div class="panel archive-panel">
+        <div class="panel-head">
+          <div><h2>Архив записей</h2><p id="archive-root">Загрузка папки хранения...</p></div>
+          <button class="secondary" data-refresh-archive>Обновить</button>
+        </div>
+        <div id="archive-list" class="archive-list">
+          <div class="scan-status">Загружаем записи...</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <form class="panel settings-form" id="settings-form">
+        <div class="panel-head"><div><h2>Хранилище записей</h2><p>Параметры диска и автоматической очистки</p></div></div>
+        <label>Папка для записей<input name="recordingPath" list="recording-path-options" placeholder="D:\CameraRecords"><datalist id="recording-path-options"></datalist></label>
+        <div class="form-row">
+          <label>Лимит хранилища, ГБ<input type="number" name="maxStorageGb" min="1"></label>
+          <label>Хранить записей, дней<input type="number" name="retentionDays" min="1"></label>
+          <label>Длина фрагмента, минут<input type="number" name="segmentMinutes" min="1"></label>
+        </div>
+        <div class="notice ready"><strong>Запись доступна</strong><span>Если папка не указана, файлы сохраняются в data\recordings внутри MoonFox Vision. Изменение папки применяется к новым записям.</span></div>
+        <label>Порт веб-интерфейса<input type="number" name="serverPort" min="1024" max="65534" value="8765"><small>Применяется после перезапуска MoonFox Vision. Следующий порт используется для видео.</small></label>
+        <button class="primary" type="submit">Сохранить настройки</button>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="camera-dialog">
+    <form id="camera-form">
+      <div class="dialog-head"><div><h2 id="camera-dialog-title">Новая камера</h2><p id="camera-dialog-subtitle">Добавьте сетевой источник видео</p></div><button type="button" class="icon-button" data-close>×</button></div>
+      <label>Название камеры<input name="name" required placeholder="Например, Главный вход"></label>
+      <label>Расположение<input name="location" placeholder="Офис, склад, улица"></label>
+      <div class="form-row two">
+        <label>Протокол<select name="protocol"><option value="rtsp">RTSP</option><option value="hls">HLS</option><option value="mjpeg">HTTP / MJPEG</option><option value="onvif">ONVIF</option></select></label>
+        <label>Адрес камеры<input name="url" required placeholder="rtsp://192.168.1.20:554/..."></label>
+      </div>
+      <div class="form-row">
+        <label>Логин<input name="username" autocomplete="username"></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password"></label>
+        <label>Веб-порт (не RTSP)<input name="webPort" type="number" min="1" max="65535" value="80" placeholder="80"></label>
+      </div>
+      <div class="quality-box">
+        <div><strong>Качество прямого эфира и записи</strong><p>Уменьшение разрешения снижает нагрузку на процессор и память.</p></div>
+        <div class="form-row">
+          <label>Разрешение<select name="qualityPreset">
+            <option value="original">Оригинал камеры</option>
+            <option value="fullhd">Full HD · 1920×1080</option>
+            <option value="hd">HD · 1280×720</option>
+            <option value="balanced" selected>Сбалансированное · до 960×720</option>
+            <option value="economy">Экономное · 640×360</option>
+          </select></label>
+          <label>Кадров в секунду<select name="streamFps">
+            <option value="5">5 FPS</option>
+            <option value="10">10 FPS</option>
+            <option value="15" selected>15 FPS</option>
+            <option value="20">20 FPS</option>
+            <option value="25">25 FPS</option>
+            <option value="30">30 FPS</option>
+          </select></label>
+          <label>Битрейт, Кбит/с<input name="streamBitrateKbps" type="number" min="250" max="12000" step="50" value="1200"></label>
+        </div>
+      </div>
+      <div class="protocol-help" id="protocol-help">RTSP обычно использует порт 554. Веб-порт камеры указывается отдельно.</div>
+      <div id="camera-validation" class="camera-validation hidden"></div>
+      <div class="dialog-actions"><button type="button" class="secondary" data-validate-camera>Проверить подключение</button><button type="button" class="secondary" data-close>Отмена</button><button type="submit" class="primary" id="camera-submit-button">Добавить камеру</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="scanner-dialog">
+    <form id="scanner-form">
+      <div class="dialog-head"><div><h2>Поиск камер в сети</h2><p>Проверка типовых портов камер в локальной подсети</p></div><button type="button" class="icon-button" data-close-scanner>×</button></div>
+      <div class="form-row scan-range">
+        <label>Подсеть<input name="subnet" required placeholder="192.168.1"></label>
+        <label>От<input name="start" type="number" min="1" max="254" value="1" required></label>
+        <label>До<input name="end" type="number" min="1" max="254" value="254" required></label>
+      </div>
+      <div class="protocol-help">Показываются только устройства, подтвердившие протокол RTSP на портах 554 или 8554.</div>
+      <button type="submit" class="primary" id="scan-button">Начать поиск</button>
+      <div id="scan-results" class="scan-results"></div>
+    </form>
+  </dialog>
+
+  <div class="monitor-toolbar" id="monitor-toolbar">
+    <div class="monitor-layouts">
+      <button data-layout-style="uniform" title="Ровная сетка" aria-label="Ровная сетка"><span class="layout-icon icon-uniform"><i></i><i></i><i></i><i></i></span></button>
+      <button data-layout-style="focus" title="Главная камера" aria-label="Главная камера"><span class="layout-icon icon-focus"><i></i><i></i><i></i></span></button>
+      <button data-layout-style="duo" title="Две крупные камеры" aria-label="Две крупные камеры"><span class="layout-icon icon-duo"><i></i><i></i><i></i><i></i></span></button>
+      <button data-layout-style="wide" title="Панорамная сетка" aria-label="Панорамная сетка"><span class="layout-icon icon-wide"><i></i><i></i><i></i><i></i></span></button>
+    </div>
+    <button class="monitor-exit" data-monitor-exit>Выйти</button>
+  </div>
+
+  <div id="toast"></div>
+  <script src="/hls.min.js?v=0.3.1"></script>
+  <script src="/app.js?v=0.3.1"></script>
+</body>
+</html>
